@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>GitPet • Your coding companion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#dcd3f4 1.2px,transparent 1.4px) 0 0/18px 18px,#f2edff;color:#2c2343;font:16px Arial,sans-serif}main{width:min(870px,92%);margin:clamp(24px,6vh,70px) auto}header,.row,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:28px}canvas{image-rendering:pixelated}#logo{width:190px}button,input,.tag{border:2px solid #302648;border-radius:10px;padding:12px 16px;font: bold 15px Arial;color:inherit;background:white}button{box-shadow:0 3px #302648;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}button:hover{filter:brightness(.96);transform:translateY(-1px)}button:active{transform:translateY(3px);box-shadow:none}.dark{background:#302648;color:white;box-shadow:0 3px #161126}svg{width:19px;height:19px;fill:currentColor}article,dialog{border:3px solid #302648;border-radius:21px;background:#fffeff;box-shadow:0 6px #302648;overflow:hidden;color:inherit}section{position:relative;border-bottom:3px solid #302648}#world{display:block;width:100%;height:clamp(300px,45vh,410px);cursor:pointer}.hud{position:absolute;top:20px;left:20px;right:20px}.tag{padding:8px 12px;background:#ffe69a;font:bold 14px monospace}.hud button{padding:8px 12px;font-size:18px}.hud .row{gap:9px}aside{padding:26px 30px 29px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px}b{font-size:19px}#xp{font:bold 15px monospace}#meter{background:#ece6fc;border:2px solid;border-radius:6px;margin:11px 0 9px;overflow:hidden;height:22px;position:relative}#meter:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#302648 0 5%)}#bar{height:100%;background:#a980fc;box-shadow:inset 0 4px #caaaff;transition:width .3s}small,footer{font-size:14px;color:#615679}#action{padding:17px 23px;background:#93efbd;font-size:17px}footer{margin-top:26px}footer button,.plain{border:none;box-shadow:none;background:none;padding:5px;font-size:14px}dialog{width:min(400px,92%);padding:25px}dialog::backdrop{background:#271f4577}input{width:100%;margin:15px 0}p{line-height:1.55}h2{margin:0}#notice{font-weight:bold;text-align:center}#close{font-size:22px}button:disabled{cursor:wait;opacity:.65}
+@media(max-width:650px){aside{grid-template-columns:1fr;gap:18px;padding:20px}#logo{width:125px}nav{gap:6px}nav button{padding:10px;font-size:14px}#help{font-size:0;gap:0}.hud{top:12px;left:10px;right:10px}footer{flex-wrap:wrap}#xp{font-size:13px}b{font-size:17px}main{margin-top:24px}}
+</style>
+<main>
+<header><canvas id=logo width=49 height=10 aria-label=GitPet></canvas><nav><button id=help aria-label="How to play"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="7" y="15" font-size="14">?</text></svg>How to play</button><button id=login class=dark><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.69-.95-2.69-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.5v2.22c0 .22.15.46.55.38A8 8 0 0 0 8 0"/></svg><span id=account>Connect GitHub</span></button></nav></header>
+<article><section><canvas id=world aria-label="Pet your kitten" role=button tabindex=0></canvas>
+<div class="row hud"><div class=row><button id=rename><span id=pet></span><svg viewBox="0 0 24 24"><path d="M4 16L16 4l4 4L8 20l-5 1zm13-13 2-2 4 4-2 2z"/></svg></button><span class=tag id=level></span></div><button id=sound aria-label="Toggle sound"></button></div></section>
+<aside><div><div class=row><b id=stage></b><span id=xp></span></div><div id=meter><div id=bar></div></div><small id=remaining></small></div><button id=action><svg viewBox="0 0 24 24" fill=none><path d="M0 12h7m10 0h7" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="3" style="fill:none"/></svg><span id=act></span></button></aside></article>
+<footer><span id=status></span><button id=source>↓ Download source</button></footer><p id=notice role=status></p>
+</main>
+<dialog id=box><div class=row><h2 id=heading></h2><button class=plain id=close aria-label=Close>×</button></div><div id=content></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const ink='#302648',ctx=$('logo').getContext('2d');
+let x=0;
+for(let rows of [[0,102,255,255,126,60,24],[30,51,48,55,51,51,30],[3,0,3,3,3,3,3],[6,6,15,6,6,6,3],[62,51,51,62,48,48,48],[0,0,14,17,31,16,15],[6,6,15,6,6,6,3]]){
+let w=Math.max(...rows).toString(2).length;
+rows.forEach((n,y)=>{for(let i=0;i<w;i++)if(n>>i&1){ctx.fillStyle=x?ink:'#f35589';ctx.fillRect(x+w-i-1,y+1,1,1)}});x+=w+(x?1:2)}
+function read(k,d){try{return localStorage.getItem('gp.'+k)??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('gp.'+k,v)}catch{$('notice').textContent='Storage unavailable. Changes last for this session.'}}
+let user=read('profile','mard69'), count=0, muted=true, audio, jump=-9999, busy=false;
+function load(){$('pet').textContent=read('pet'+user,'Mochi');render()}
+function render(){
+let lv=Math.floor(count/10)+1, n=count%10;
+$('level').textContent='LV. '+lv;$('stage').textContent=['Tiny kitten','Curious kitten','Explorer cat','Royal cat'][Math.min(3,lv-1)];
+$('xp').textContent=n*10+' / 100 XP';$('bar').style.width=n*10+'%';
+$('remaining').textContent=(10-n)+' commit'+(n===9?'':'s')+' to level '+(lv+1);
+$('account').textContent='Switch profile';
+$('status').textContent=('@'+user)+' · '+count+' commits';
+$('act').textContent='Sync commits';
+}
+function soundIcon(){$('sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path stroke="currentColor" stroke-width="2" fill="none" d="'+(muted?'M16 9l6 6m0-6-6 6':'M15 8q4 4 0 8m3-11q7 7 0 14')+'"/></svg>';$('sound').setAttribute('aria-pressed',String(!muted))}
+function play(){jump=performance.now();if(muted)return;audio??=new AudioContext();audio.resume();[523,784,1046].forEach((hz,i)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.08;o.frequency.value=hz;o.type='square';g.gain.value=.035;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.075)})}
+$('sound').onclick=()=>{muted=!muted;soundIcon();if(!muted)play()};soundIcon();
+$('world').onclick=play;$('world').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();play()}};
+function modal(title,html){$('heading').textContent=title;$('content').innerHTML=html;$('box').showModal()}
+$('close').onclick=()=>$('box').close();
+$('help').onclick=()=>modal('How to play','<p>Each public commit earns 10 XP. Every 10 commits unlock a level. Watch your kitten grow, get a scarf at level 3 and earn a crown at level 4.</p><p>Click your pet to play or its name to rename it. Playing and syncing never award extra XP.</p><p>Levels come directly from GitHub’s public commit search for each profile. Counts refresh on load and every 10 minutes while open. Results may lag or omit private and non-default branch commits.</p>');
+$('rename').onclick=()=>{modal('Name your pet','<form><input aria-label="Pet name" required maxlength=12><button>Save name</button></form>');let f=document.querySelector('form');f.elements[0].value=$('pet').textContent;f.onsubmit=e=>{e.preventDefault();let name=f.elements[0].value.trim()||'Mochi';save('pet'+user,name);$('pet').textContent=name;$('box').close()}}
+$('login').onclick=()=>{modal('GitHub profile','<p>Enter a username to count public commits. No password or account access needed.</p><form><input required maxlength=39 placeholder="GitHub username" aria-label="GitHub username"><button class=dark>Load pet</button></form><p id=error role=status></p>');let f=document.querySelector('form');f.elements[0].value=user;f.onsubmit=e=>{e.preventDefault();sync(f.elements[0].value.trim().replace(/^@/,'').toLowerCase(),true)}}
+async function sync(name,manual=false){
+if(busy)return;
+let out=$(manual?'error':'notice');
+if(!/^[a-z0-9][a-z0-9-]{0,38}$/.test(name)){out.textContent='Enter a valid GitHub username.';return}
+busy=true;out.textContent='Checking public commits…';$('action').disabled=$('login').disabled=$('close').disabled=true;
+try{
+let r=await fetch('https://api.github.com/search/commits?q=author:'+name+'&per_page=1',{signal:AbortSignal.timeout(12000)});
+if(!r.ok)throw Error(r.status===422?'Check the username and try again.':"GitHub is unavailable or rate limited. Try again later.");
+let data=await r.json();if(data.incomplete_results||!Number.isSafeInteger(data.total_count)||data.total_count<0)throw Error('Incomplete search. Try again shortly.');
+let stored=read('count'+name,null),before=stored===null?data.total_count:Number(stored)||0;user=name;save('profile',name);save('count'+name,data.total_count);count=data.total_count;load();if(manual)$('box').close();
+$('notice').textContent=count>before?'+'+(count-before)*10+' XP earned!':"Synced · "+data.total_count+" public commits found";if(count>before)play()
+}catch(e){out.textContent=e instanceof TypeError?'Could not reach GitHub. Check your connection and sync again.':e.message}
+finally{busy=false;$('action').disabled=$('login').disabled=$('close').disabled=false}
+}
+$('box').oncancel=e=>{if(busy)e.preventDefault()};
+$('action').onclick=()=>sync(user);
+$('source').onclick=async()=>{let original=await originalSource;if(!original){$('notice').textContent='Save the HTML file with Ctrl+S.';return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([original],{type:'text/html'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+load();if(user)sync(user);setInterval(()=>{if(user&&!document.hidden&&!$('box').open)sync(user)},600000);
+</script>
+<script>
+const originalSource=fetch(location.href).then(r=>r.ok?r.text():null).catch(()=>null);
+const canvas=$('world'),c=canvas.getContext('2d');
+let W,H=120;
+function resize(){canvas.height=H;W=canvas.width=Math.round(H*canvas.clientWidth/canvas.clientHeight)}
+resize();new ResizeObserver(resize).observe(canvas);
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function sprite(rows,x,y,s,p){rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(p[v])rect(x+i*s,y+j*s,s,s,p[v])}))}
+const cat=[
+'...##..........##...',
+'..#oo#........#oo#..',
+'..#oyo########oyo#..',
+'..#oppoooyooyyppo#..',
+'..#ooooooyooyoooo#..',
+'.#ooyyoooooooooyyo#.',
+'.#oooooooooooooooo#.',
+'#ooowwoooowwwoooooo#',
+'#oowwwwwwwwwwwwwooo#',
+'#oowwkkwwwwwwkkwwoo#',
+'#owwwkkwwwwwwkkwwwo#',
+'#owppwwwpkkpwwwppwo#',
+'.#wwwwwwkwkwwwwwww#.',
+'..##wwwwwwwwwwww##..',
+'...#ooyyyyyyyyoo#...',
+'...#ooowwwwwwooo#...',
+'..#yoowwwwwwwwooy#..',
+'..#oowwwwwwwwwwoo#..',
+'..#wwww#wwww#wwww#..',
+'...####yyyyyy####...',
+'.......######.......'];
+let last=-100;
+function draw(t){
+requestAnimationFrame(draw);if(t-last<65)return;last=t;
+let m=Math.floor(W/2),time=t/1000;
+let sky=c.createLinearGradient(0,0,0,80);sky.addColorStop(0,'#84cbff');sky.addColorStop(1,'#e5faff');rect(0,0,W,H,sky);
+for(let i=0;i<6;i++){
+let x=(i*79+time*1.4)%(W+85)-60,y=17+(i*23%31);
+for(let [dx,dy,w,h] of [[0,10,48,4],[4,6,39,6],[12,2,22,6],[18,0,12,5],[37,8,13,5],[49,11,6,3]])rect(x+dx,y+dy,w,h,'#fffef6')
+}
+for(let i=0;i<W;i+=2){
+let y=Math.floor((62+8*Math.sin(i/17)+6*Math.cos(i/9))/2)*2;
+rect(i,y,2,40,'#91d3cf');rect(i,y,2,3,'#afe7d3');
+let z=74+7*Math.sin(i/23+2)+3*Math.cos(i/6);
+rect(i,z,2,30,'#69c3a0');rect(i,z,2,3,'#a0dc93')
+}
+function tree(x,y,s){
+rect(x-s,y-8*s,2*s,9*s,'#856657');
+for(let j=2;j>=0;j--)for(let k=0;k<6+j;k++){
+let w=1+Math.floor(k*.74),yy=y+(j*4+k-18)*s;
+rect(x-w*s,yy,w*s*2,s,'#327f72');rect(x-w*s,yy,(w+1)*s,s,'#49a77d');if(k<3)rect(x-w*s,yy,w*s,s,'#88d481')
+}}
+for(let i=0;i<W;i+=13)if(Math.abs(i-m)>36)tree(i,87,1+(i%3===0?1:0));
+for(let side of [-1,1]){let a=side<0?0:W;tree(a-side*19,90,3);tree(a-side*4,96,2)}
+for(let i=0;i<W;i+=2){let y=84+4*Math.cos((i-m)/24);rect(i,y,2,40,'#99df72');rect(i,y,2,3,'#ceef88');rect(i,104+3*Math.sin(i/15),2,24,'#80d36c')}
+let seed=32;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let i=0;i<W*.78;i++){let x=rand()*W,y=89+rand()*33;if(Math.abs(x-m)<31&&y<105)continue;let col=i%2?'#63bb66':'#c9f389';rect(x,y,3,1,col);rect(x+1,y-1,1,1,col);
+if(i%9===0){rect(x,y-4,1,5,'#388d58');rect(x+1,y-2,2,1,'#388d58');let f=['#fffdf2','#ff94ac','#ffdc56'][i%7%3];rect(x-1,y-6,3,5,f);rect(x-2,y-5,5,3,f);rect(x,y-4,1,1,'#ed9840')}}
+let d=Math.min(1,(t-jump)/800),bounce=Math.sin(d*Math.PI)*13,lv=Math.min(4,1+Math.floor(count/10)),s=lv===1?1.6:2;
+let x=m-10*s,y=98-21*s-bounce+Math.round(Math.sin(time*3));
+rect(m-22,96,45,4,'#59ae68');rect(m-17,100,34,1,'#59ae68');
+let palette={'#':ink,o:'#ffa44e',y:'#e5753f',p:'#ff8892',w:'#fff4d9',k:ink};
+c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
+sprite(['...###','..#ww#','..#oo#','.##oy#','#ooy#','#yy#','###'],16,12+Math.round(Math.sin(time*4)),1,palette);
+sprite(cat,0,0,1,palette);
+if(time%4<.2||d<.8)for(let i of [5,13]){rect(i,9,2,1,'#fff4d9');rect(i,10,2,1,ink)}
+if(lv>=3){rect(4,14,12,1,'#de3867');rect(5,15,2,3,'#ff5374')}
+if(lv===4)sprite(['...#...','#.#y#.#','#yyyyy#','.yyyyy.','.#####.'],6,-2,1,{'#':ink,y:'#ffdc44'});
+c.restore();
+sprite(['.##.##.','#pp#pp#','#pwppp#','#ppppp#','.#ppp#.','..#p#..','...#...'],m-7,y-21+Math.sin(time*3)*2,2,{'#':'#9f355d',p:'#ff5682',w:'white'});
+}
+requestAnimationFrame(draw);
+</script>
+</html>
