@@ -24,7 +24,7 @@ let w=Math.max(...rows).toString(2).length;
 rows.forEach((n,y)=>{for(let i=0;i<w;i++)if(n>>i&1){ctx.fillStyle=x?ink:'#f35589';ctx.fillRect(x+w-i-1,y+1,1,1)}});x+=w+(x?1:2)}
 function read(k,d){try{return localStorage.getItem('gp.'+k)??d}catch{return d}}
 function save(k,v){try{localStorage.setItem('gp.'+k,v)}catch{$('notice').textContent='Storage unavailable. Changes last for this session.'}}
-let user=read('profile','mard69'), count=0, muted=true, audio, jump=-9999, busy=false;
+let user=read('profile','ant4ricksh'), count=0, muted=true, audio, jump=-9999, busy=false;
 function load(){$('pet').textContent=read('pet'+user,'Mochi');render()}
 function render(){
 let lv=Math.floor(count/10)+1, n=count%10;
