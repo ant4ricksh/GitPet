@@ -1,6 +1,6 @@
 # GitPet — your virtual coding companion
 
-**Play it live: https://mard69.github.io/GitPet/**
+**Play it live: https://ant4ricksh.github.io/GitPet/**
 
 GitPet is a virtual pixel kitten that grows as you contribute code to
 GitHub. Coding progress becomes a game: commit, earn XP, watch the cat
@@ -8,7 +8,7 @@ evolve.
 
 ## How it works
 
-1. Enter a GitHub username (it starts on `mard69` — use **Switch profile**
+1. Enter a GitHub username (it starts on `ant4ricksh` — use **Switch profile**
    to change it). No password or account access needed.
 2. GitPet fetches the public commit count from the GitHub REST API
    (`search/commits?q=author:<username>`).
